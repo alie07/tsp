@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <SccProjectName />
+    <SccLocalPath />
+    <Keyword>MFCProj</Keyword>
+    <ProjectGuid>{F4AC9DE7-E865-4924-9B9F-FF84BA364D31}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.Cpp.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>.\Release\</OutDir>
+    <IntDir>.\Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>.\Debug\</OutDir>
+    <IntDir>.\Debug\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <Optimization>MaxSpeed</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\Release\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\Release\tsp.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\Release\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Release\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Release\tsp.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Release\tsp.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <SubSystem>Windows</SubSystem>
+      <OutputFile>.\Release\tsp.exe</OutputFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <Optimization>Disabled</Optimization>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AssemblerListingLocation>.\Debug\</AssemblerListingLocation>
+      <BrowseInformation>true</BrowseInformation>
+      <PrecompiledHeaderOutputFile>.\Debug\tsp.pch</PrecompiledHeaderOutputFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <ObjectFileName>.\Debug\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Debug\</ProgramDataBaseFileName>
+    </ClCompile>
+    <Midl>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TypeLibraryName>.\Debug\tsp.tlb</TypeLibraryName>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <TargetEnvironment>Win32</TargetEnvironment>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Debug\tsp.bsc</OutputFile>
+    </Bscmake>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <OutputFile>.\Debug\tsp.exe</OutputFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="AcmeSetup.cpp" />
+    <ClCompile Include="AlarmBin.cpp" />
+    <ClCompile Include="ArretFinWafer.cpp" />
+    <ClCompile Include="BinningView.cpp" />
+    <ClCompile Include="CheckProductInfo.cpp" />
+    <ClCompile Include="ConfigStation.cpp" />
+    <ClCompile Include="CreateNewCAP.cpp" />
+    <ClCompile Include="DiesMap.cpp" />
+    <ClCompile Include="Dual.cpp" />
+    <ClCompile Include="DualForString.cpp" />
+    <ClCompile Include="Fab.cpp" />
+    <ClCompile Include="FeLotWafMap.cpp" />
+    <ClCompile Include="HardwareInfo.cpp" />
+    <ClCompile Include="LimitesProbe.cpp" />
+    <ClCompile Include="MapCod.cpp" />
+    <ClCompile Include="PasswordLimites.cpp" />
+    <ClCompile Include="PrbCard.cpp" />
+    <ClCompile Include="PRBCARDCODWRKSTREAM.cpp" />
+    <ClCompile Include="PrbCardFamily.cpp" />
+    <ClCompile Include="PrbMarkInsp.cpp" />
+    <ClCompile Include="PrbTstMap.cpp" />
+    <ClCompile Include="ProbCardDefInfo.cpp" />
+    <ClCompile Include="ProbConfig.cpp" />
+    <ClCompile Include="Probe.cpp" />
+    <ClCompile Include="Prober.cpp" />
+    <ClCompile Include="ProberConfig.cpp" />
+    <ClCompile Include="ProductInfo.cpp" />
+    <ClCompile Include="Product_Data.cpp" />
+    <ClCompile Include="Pwd.cpp" />
+    <ClCompile Include="Recipe.cpp" />
+    <ClCompile Include="SaisieTrsCode.cpp" />
+    <ClCompile Include="SetupPrb.cpp" />
+    <ClCompile Include="SetupRecipe.cpp" />
+    <ClCompile Include="SetupSkippedDiceLst.cpp" />
+    <ClCompile Include="StdAfx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">stdafx.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="Tester.cpp" />
+    <ClCompile Include="TesterTyp.cpp" />
+    <ClCompile Include="TestProgram.cpp" />
+    <ClCompile Include="TransfetBar.cpp" />
+    <ClCompile Include="tsp.cpp" />
+    <ClCompile Include="tspDlg.cpp" />
+    <ClCompile Include="TstStation.cpp" />
+    <ClCompile Include="WaitMav.cpp" />
+    <ClCompile Include="WSInfoProbe.cpp" />
+    <ClCompile Include="WsPrb.cpp" />
+    <ClCompile Include="WsWaf.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Modifications_list.txt" />
+    <Text Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="tsp.odl">
+      <TargetEnvironment Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Win32</TargetEnvironment>
+      <TargetEnvironment Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Win32</TargetEnvironment>
+    </Midl>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="tsp.rc">
+      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OUTDIR);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OUTDIR);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AcmeSetup.h" />
+    <ClInclude Include="aes.h" />
+    <ClInclude Include="AlarmBin.h" />
+    <ClInclude Include="ArretFinWafer.h" />
+    <ClInclude Include="BinningView.h" />
+    <ClInclude Include="CheckProductInfo.h" />
+    <ClInclude Include="ConfigStation.h" />
+    <ClInclude Include="CreateNewCAP.h" />
+    <ClInclude Include="define.h" />
+    <ClInclude Include="DiesMap.h" />
+    <ClInclude Include="Dual.h" />
+    <ClInclude Include="DualForString.h" />
+    <ClInclude Include="Fab.h" />
+    <ClInclude Include="FeLotWafMap.h" />
+    <ClInclude Include="HardwareInfo.h" />
+    <ClInclude Include="LimitesProbe.h" />
+    <ClInclude Include="MapCod.h" />
+    <ClInclude Include="PasswordLimites.h" />
+    <ClInclude Include="PrbCard.h" />
+    <ClInclude Include="PRBCARDCODWRKSTREAM.h" />
+    <ClInclude Include="PrbCardFamily.h" />
+    <ClInclude Include="PrbMarkInsp.h" />
+    <ClInclude Include="PrbTstMap.h" />
+    <ClInclude Include="ProbCardDefInfo.h" />
+    <ClInclude Include="ProbConfig.h" />
+    <ClInclude Include="Probe.h" />
+    <ClInclude Include="ProbeOne.h" />
+    <ClInclude Include="Prober.h" />
+    <ClInclude Include="ProberConfig.h" />
+    <ClInclude Include="ProductInfo.h" />
+    <ClInclude Include="Product_Data.h" />
+    <ClInclude Include="Pwd.h" />
+    <ClInclude Include="Recipe.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="SaisieTrsCode.h" />
+    <ClInclude Include="SetupPrb.h" />
+    <ClInclude Include="SetupRecipe.h" />
+    <ClInclude Include="SetupSkippedDiceLst.h" />
+    <ClInclude Include="StdAfx.h" />
+    <ClInclude Include="Tester.h" />
+    <ClInclude Include="TesterTyp.h" />
+    <ClInclude Include="TestProgram.h" />
+    <ClInclude Include="TransfetBar.h" />
+    <ClInclude Include="tsp.h" />
+    <ClInclude Include="tspDlg.h" />
+    <ClInclude Include="TstStation.h" />
+    <ClInclude Include="WaitMav.h" />
+    <ClInclude Include="WSInfoProbe.h" />
+    <ClInclude Include="WsPrb.h" />
+    <ClInclude Include="WsWaf.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="corporate1.bmp" />
+    <Image Include="res\bitmap1.bmp" />
+    <Image Include="res\bitmap2.bmp" />
+    <Image Include="res\bmp00001.bmp" />
+    <Image Include="res\bmp00002.bmp" />
+    <Image Include="res\bmp00003.bmp" />
+    <Image Include="res\Logo.bmp" />
+    <Image Include="res\SSQ_s.bmp" />
+    <Image Include="res\tsp.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="res\tsp.rc2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Object Include="Gpib-32.obj" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

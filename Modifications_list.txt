@@ -1,0 +1,408 @@
+//release TSP Monitoring
+//rev 1.0	:	-	initiale release
+//rev 2.0	:	-	allow test * 16 with 2 PT
+//				-	solve the binning issue after a manual test
+//				-	solve the bin 0 issue after a problem during the write in the Currmapping.txt file 
+//				-	Create an OraError File on C:\tspFile
+//rev 2.1	:	-	allow the test on a VT
+//					--> need to copy the test prgm on the local E: drive
+//					to be visible from each controler
+//				-	use Workstream for the product info initialization
+//				-	Store the slaved tester's name in Oracle for a dual PT test station
+//				-	Store the prb Card WScode in the field probcardname
+//				-	check that the probe card installation is compatible with 
+//					the probe card configuration stored in Oracle
+//				-	Create the OraError File on the server first (TestFloor\Station\OraError\)
+//					If it fails, create it on C:\tspFile
+//				-	Store the password in Oracle & Add privileges per password
+//				-	Add	password for probecard creation
+//Rev 3.0	:	july, 23 2001
+//				-	Use the probe_data forms to start a probe with the WS information
+//				-	main modifications : 
+//					- use only one oracle database (located on sevtst)
+//					- Use PRIMARY_ORASID to identify the database
+//					- All the prbconfig informations come from the new table WSPRB
+//					- Fixe an issue with DBAcce during the probcard Tch counter update
+//					- Allow automatic station creation in Oracle with an automatic update of the configuration
+//					- Disable the possibility to create a Probcard if it doesn't existe in Oracle
+//					- Modify a lot of oracle tables to be compliant with the new architecture
+//					- Check the die coordinate and avoid x=0 & y=0 which should never arrive  
+//					- Remove all the transfert to the master Database. For Rousset we use only the Master DB, 
+//					  but for Grenoble, we use the Local DB.
+//					- add 2 flags to follow OCR & PMI state for each wafer
+//					- follow the status of each test station in Oracle
+//
+//Rev 3.1	:	august, 21 2001
+//				- Solve loading wafer issue at the end of the probe if there is 25 wafers in the lot.
+//				- check if there is enough controler in the maverick tester to test the product
+//				- remove LDBD & Cable info :	on the probe window if the tester is a a GT
+//												in the test results (Oracle DB)
+//				- Modified the way to read the wafer scribe to be able to test the AMKOR lot using OCR on the prober
+//				- solve issue on special prgm loading (path was not correct)
+//				- Removed NBRMODULE in tstprogram table to be compliant with the new Oracle table
+//				- Before each test :
+//						* check if X & Y are correct (not 0) to avoid hole in the test results
+//						* check if the prober answer is correct (to avoid all error generated if an
+//						  operator activate a command on the prober screen during the probe
+//						* check if operator push "abort on going test" before a pause
+//						  ==> when restart, retest the same dice and treat the error 
+//						  when the results are written in Oracle 	
+//				- extract test program for production in a new directory : testfloor\station\currentprgm\"testerName"
+//				 ==> now it will be possible to restrict the acces to the "testfloor\program" directory
+//				- Change OraFail location . Now it is under : testfloor\station\Orafail
+//
+//Rev 3.2	:	October 02,2001
+//				- use Oracle to store the setup prober and the PMI coordinates
+//
+//Rev 4.0	:	November 05,2001
+//				- Add a language switch (FR/EN) for NTS installation
+//				- check if Prb card is correctly defined before to start
+//				- Add the UpdateLocalTable at the end of the probe to update PrbTstMap status (testtime, inprogress)
+//				  even if we stop the probe before the end of the lot.
+//Rev 4.1	:	April 05, 2002
+//				store diesmap before felotwafmap
+//Rev 4.2	:	April 24, 2002
+//				- Add code ROM, code FLASH & code EE Management
+//				- sort the wafer (ASC) to avoid issue in the wafer list
+//rev 4.3	:	May 02,2002
+//				- add mapcod management
+//				- SourcePrgm path is modified to be able to acces the test program under the 
+//				"ProbeInfo.ProbeOracle" directory
+//rev 4.4	:	August 05,2002 (never released in production)
+//				- allow up to 64 DUTs
+//				- add modeless window to display binning
+//				- remove old binning view on the probe window
+//				- add mapcod in currwafmap.txt
+//				- add Station status file on server
+//				- allow rework of the current wafer if prober status = PAUSE
+//				- Add a check box to switch the tester in engineering mode
+//				- use a new methode to unload test program without crash
+//				- change the GPIB handshake to avoid wafer unload (very rarely) after PMI
+
+//rev 4.4	:	October 08,2003
+//				- possibility to store a comment per probe session
+//				- test prgm timeout can be modified on the fly 
+//rev 4.41	:	October 16,2003
+//				- Fix a lot of issues after the first try by 32
+//				- mask engi_mode after start probe
+//
+//rev 4.42	:	January 6,2004
+//				- Add tabNumber management like in 4.32
+
+//rev 4.43	:	February 3,2005
+//				- increase comment size up to 150
+//				- comment is now mandatory in engi mode
+//				- add mapcod in the Orafail file
+//				- change DIESMAP violation check to follow new index name.
+//				if(e->m_strError.Find("unique constraint (ATPG.")==-1 && e->m_strError.Find("DIESMAP) violated")==-1)
+//				- allow 3 attempts to write in currentmap.txt before to display the error message
+//				- Manage HD tester (Request Registery key to know Nextest release) & (Request GetIpAddrs to know
+//				address of controler). 
+
+//rev 4.44 :	30 March 2005
+//				- /CS=1 to erase output window for each start test otherwise => Test Crashes after 8 wafers
+//					(crashes was not a display message issue, but a memory allocation problem for ECR use )
+//rev 4.51 :	   july/August 2005
+//				- use now autoprobe instead of probe one to allow cleaning wafer use
+//						==> a lot of change in prober/tester communication
+//				- change clean frequency to allow :
+//						touch down count for scrubing pad 
+//						wafer count on HD tester  with nb DUT >= 64
+//				- configure Z only for probe tip cleaning 
+//				- add SendToAcme management to avoid transfer for engi probe
+//				  (feature can be reactivated in the "config" window) 
+//				- remove the rework option after a fail during the load step
+//				- change OCR management to be compatible with autoprobe
+//					-Error at first wafer			==> can continue after wafer correction
+//					-Error after the first wafer	==> abort the probe
+//				- Topmostwindow mode is used only before test start
+//				- force Z only for the probe card cleaning ("SM50R0")
+//				- new HD management to load controlers address (don't care about HSB order)  
+//				- wait prober ready before  to start the recover at the end of the probe session
+//				- move 		start_waf = clock(); after TFX reception to avoid test time = 0 
+//				  with the autoprobe, this time measurement is compatible with the old one (handling time is not part of the test time)
+//	4.52		: october 2005
+//					EKB debug following hangup issue
+//				- advanced EOS end read activated
+//				- Notify I/O completed
+//				- restart PA if answer is MF after alarm check at the end of the wafer
+//	4.53		: december 2005 
+//				- allow test by 128  
+//				- Use FirstDieOffset instead of 0x80 to store the die results  
+//				- Fix an index time issue with EG-7 & EG-9 (MC between ET and TSXxxYyy )
+//				- use Oracle time as reference for DatePrb  
+//				- acme flag is disable on engineering probe ==> should be fix now !!!
+//				- store product config (need a transfer from test program)
+//				- change ProdCod management (from 5 to 6 digits)
+//				- use EG rev to load the prober setup
+//				- change orafail format. All the data are stored in CurrentMapp.txt and this file 
+//				is copied in the orafail fail if necessary. Use the minimum header necessary to store the file in Oracle
+//				- check C0S0 during the "wait prober ready state" i/o C0
+//				- use Oracle i/o local machine for time reference
+//				- invert FeLotWafMap & Diesmap creation at the end of the wafer. This should start SQL trigger
+//				  to calculate the number of good die per wafer and update a synthesis table.
+//				- check if the prober sent "TFX" after   the BA Cmd and before  to start the load wafer loop (load , profile, align)
+//				- change end of probe management : if the wafer list has been probed and if there is still some unprobed wafer in the cassette, 
+//				  the TSP will sent AP to abort the probe. This should avoid an infinite loop at the nd of the probe
+//				- remove error storage on Diesmap unique index violation 
+//				- remove /C=clear in UI cmd line to be compatible with UI 1.1.11Nancy
+//				- Add Xstep & Ystep in SetupInProgress.txt file
+//				- Remove LdBd No + Cable No if the tester is a HD
+//				- Change UI cmd line according UI release (h1.0.?? will use a different syntax)
+//				- Add header in CurrentMapp.txt after a rework
+//				- send an information to the test program (PROBEPARAM_Y) to know if the PROBEPARAM can be used
+//	4.54		: March 2006
+//				- debug on site (EKB)
+//				- fixed issues on test x64 (half dut tested) 
+//				- change PROBER table definition to solve EKB access on it
+//
+//	4.55		: May 2006
+//				- Change setup for ACME in engi mode to be more visible by production
+//				  By default, ACME transfer is done, but it can be disabled in engi mode.
+//
+//	4.56		: July 2006
+//				- Hot chuck management (avoid to reset the hot chuck selection during OCR setup)
+//				- Watch the bin 255 and stop the probe if it occurs (this test has been added to be sure that the tester is OK)
+
+//	4.57		: July 2006
+//				- Chuck Type Management (correct bug from previous revision)
+//					==> Function BOOL ChuckTypeManagement(HWND parent)
+//				- Save ReceivePrb in function void UpdateStationStatus(HWND parent,CString Status)
+//					and restore the save at the end of function
+//	4.58		: October 2006
+//				- add a check on ptrApp->ProbeInfo.NbrCtrl == 0 for HD tester
+//				- remove all message box if the oracle database can not be open
+//				- If oracle is down, use the PC time to set the date in the wafer results
+//				- display an error message if the chuck is not an expected type
+//				- manage the cleaning method and the PadSet in the setup prober (padset allow multiple prbcard type per product
+//				- manage the cleaning wafer manually on EG-6 (as the scrubing pad can not be used with a cleaning wafer in the prober)
+//					. remove it to use the scrubing Pad
+//					. Ask to the operator to add it, if the prbcard need it 
+//				- save the recipe ID selected and restore the value if Prober Config is called again
+//				- check if the setup allows the RECIPE management before to use PROBEOPT
+//				- Remove the message to the prober when there is an error to access Oracle during :
+//					. PrbCard Update
+//					. TestStation staus Update
+//					. each fail database access
+//					--> This will avoid multiple messages on the prober if the database is down
+//				- If the setup is skipped, then use the ID of the loaded setup to store in TSPPRBMAP.m_NOSETUP
+//				- Reset INPROGRESS_YN to 'N' in all PrbTstMap tables with the current TesterName
+//				- Restore the ProberStatus at the end of the EndWafCheck function to allow to stop the probe.
+//				- Cleaning parameters are now set by the TSP : Z = Z overtravel & Nb Stroke = 5 , use Z only 
+//				- use the cleaning  method to setup the prbcard cleaning per wafer or per touchdown (See SM12 ... Cmd)
+//				january 07
+//				- increase 	all SetupPrb LOB from 300000 to 400000. eg : RFX_Text(pFX, _T("[ALIGIMG]"), m_ALIGIMG,400000,SQL_LONGVARCHAR);
+//				- Add the Fab in the test program parameters. it will be use to code the SN in the DUT
+//				- Add chuck type management for EG-9.xx (see "AM2" cmd)
+//	4.59/4.60	: January 2007
+//				- Chuck temp can be modified from the Prober config window
+//				- the chuck temp is transmit to the test program and is used to store the carac data (FileName construction)
+//				- TSTPROGPARAM only send if the string is not empty.
+//				  parameters are surrounded by 	TSTPROGPARAM_Y and 	ENDTSTPROGPARAM
+//				- the bug '=' i/o '==' if the RECIPE_Y is check has been fixed.
+//  4.61		: May 2007
+//				- Remove the check on bin 255 to avoid to stop the probe in the middle of the wafer if there is only one bin 255
+//				- check if there is a timeout configured in the test program.
+//				  if Yes : use it 
+//				  else : use the default timeout  (5 mn)
+//				- /HT=40000 /MT=40000  i/o /HT=30000 /MT=30000 
+//				- skip list management
+//				- add codsite in the WSPRB select
+//				  use ROOM TEMP as default config  
+//				- restore the chuck temp selection if there is several PROBE CONFIG window selection
+//				- Button to display probe info
+//				- manage EG 9.1 & 9.2
+//				- m_ENGIMOD_YN has been added to log engi mode in PRBTSTMAP
+//				- increase mapcod number from 36 to 62
+//				- TFX can now be TSX to avoid hang up if there is a pause + restart before the first touchdown
+//
+// 4.62			: oct 2007
+//				- Debug an issue on the new TFX or TSX management (probe was not able to start if the string TSX was received)
+//				- update PRBTSTMAP after each wafer to start an Oracle trigger for efficacity management
+//				- reset the TSP as front window is there is a PDF file to display 
+//				- change the path to access EKB production form (pdf file)
+//				- Change the Yield edit box color (on the binning window) to orange if the yield is less than 
+//				  GooDieOnBestSite - MaxDiffPerSite
+//				- Change end of session management to stop the probe when all the wafers in the list are probed 
+//				  (even there is some unprobed wafers in the cassette)
+//				- remove border on the YieldArray and BinArray CRichEdit (in Binnning window) to see the text inside.
+//				- Read Overtravel at the end of each wafer and store it in the database
+// 4.63			: Dec 2007
+//				- increase SetupPrb long object size from 400 000 to 500 000
+//				- increase Prgm loading TIMEOUT from 2 mn to 4 mn (to solve timeout issue on SOMA)
+//				- check the decimal separator in Oracle and use it to store Overtravel per wafer.
+//				  it will avoid orafail generation for invalide number format
+//				- debug message added to understand the TFX or TSX management
+//				- Change UI command on HD tester (/C=clear  has been added to allow only one controlers)
+// 4.63a		: Jan 2008
+//				- just recompliled to solve crash on B2
+// 4.63b		: March 2008
+//				- change function to send the setup prober. Use the full table i/o one field for each image to avoid intempestive crash during setup transfer
+//				- replace all the .Open(2,SQLCmd) with a global Open() to stabilize the database access (only the access on the DUAL table use .Open(2,SQLCmd))
+// 4.64 		: April 2008
+//				- debug the "TFX not received" issue ==> change the OnGPIBNotify function to improve synchronization between the thread StartWafer and the Thread GPIB.
+// 4.64a 		: April 2008
+//				- change the name to access the Probe instruction file
+//				Prb_1 ==> Probe1
+//				Prb_2 ==> Probe2
+// 4.65			: May 2008
+//				- add CODSITE information to select the Wafers in WSWAF table
+//				- Add TabNumber in the parameters exchange between TSP and Prgm
+//				==> use at least generc file Rev_C in the prgm chassis if you need TabNumber
+//				- replace %d with %I64u to check the setup size in the DownLoadProberSetup function
+//				the goal is to avoid random crash during setup loading ==> to see in production
+//
+// 4.66			: May 2008
+//				- Change TIMEOUT (from T5s to T30s) on prober/TSP communication to solve timeout issue in EKB production
+// 4.67			: May 2008
+//				- change ProberStatus from ARRET to READY after TFX not received issue to be able to restart the probe
+// 4.68			: June 2008
+//				- Remove GPIB TIMEOUT on prober/TSP communication to solve timeout issue in EKB production
+//				!!!! whatever the timeout value, the Timer is not called in ExecuteCmd function !!!!!
+//				- check than the wafer list does not contain more the MAX_NB_WAF during SetupInProgress creation
+// 4.68a		: June 2008
+//				- add an error message is the UI thread can not be created (following an issue to start a test program in EKB)
+// 4.68b		: Jan 2009
+//				- Add a new database Handler in the UpdateLocalTable function to solve the Crash at the end of each wafer
+// 4.68c		: March 2009 (did not solve x72 issue)
+//				- Change the dutmask parser on the prober answer to treat the x72 configuration.
+// 4.68d		: April 2009
+//				- Fix rev 4.68c issue with test x72.
+//				  the DUT mask parser was modified only in the function to assign bin per DUT ==> apply the same modification on TestStart.
+// 4.68e		: March 2010
+//				- extend mapcode length to 1024 i/o 512 (limit reach on smartshark product)
+// 4.69			: March 211
+//				- Add ENDWAFER message to test prgm at the end each wafer to generate the LFG file if the Test PRGM request for this flag 
+//				(based on ENDWAF_REQUESTED information sent by the tets prgm)
+//				- fix and issue on DecimalSeparator identification in the ReadDecimalSeparator function.
+// 4.7			: September 2011
+//				- Change ATMEL to INSIDE Logo
+//
+// 4.71			: October 2011
+//				- Update prober LotID and Device fields to be able to save the EG Mapping on the HD and Network
+//				==> to fix an unexpected erase by EG Software after cleaning wafer loading
+//				- change the check on StoreWaferMap because this check doesn't work !!!! (don't know why) 
+//					replace : 	if(!StoreWaferMap(wafer))	//LOCAL SERVER
+//					with	: 	if(StoreWaferMap(wafer)==FALSE)	//LOCAL SERVER
+//				-fix an issue in the Orafail path construction 
+//					replace	: 	strcpy(SourceFile,STATION_ACCES);
+//					with	:	strcat(SourceFile,STATION_ACCES);
+//				- add 2 extra handlers to open the database for StationUpdate and PrbCard Update to solve the issue :
+//					"Not Connected To Database" logged in OraError files since we move on ORACLE 11g
+//
+// 4.72			: October 2011
+//				- NOT USED : it was to solve pwd issue to connect the database and was based on TEST i/o ATPG account
+//
+// 4.73			: November 2011
+//				- to solve database connexion issue as connexion is automatically reset by the database 
+//
+// 4.74			: January 2012
+//				- Remove EG6/EG7 compatibility to manage EG7 release in ASE	
+//
+// 4.76			: December 2012
+//				- Based on 4.74 as 4.75 with new PrbCrad limit management has never been used in production
+//				- fix a bug with ENDWAFER_REQUESTED to create LFG file on Microread.
+//				  the ENDWAFER was not send if a TIMEOUT setup was done in the test prgm 
+//				- Add #ENGI# in the comment if the probe results are not transfered to ACME to flag the 
+//				  probe engi for prod Weekly report
+// 4.77			: March 2013
+//				- #ENGI# flag can only be added for EKB or RFO
+//				
+
+// 4.78			: December 2013
+//				- change Waferlist[MAX_NB_WAFER]; to Waferlist[MAX_NB_WAFER+1]; to avoid to address Waferlist[25] 
+//				  that was not defined but addressed to finish a lot
+//				- add PRECIO prober management
+
+// 4.80			November 2013
+//				- add authentication management :
+//					* read Data1 & Data2 in PSM
+//					* calculate Data3
+//					* Send Data1, Data2 & Data3 to test prgm
+//					* add AUTHENT_Y in TSP/TestPrgm communication
+//				- add a filter NOPRB=1 when open diesmap to insert a new record
+//				- remove rework option as it cannot be used on TEL prober
+
+
+//				- add PAUSE management on TSP and PROBER
+//				- fixed Test time issue 
+//				- read X & Y stepping in the Database i/o in the prober to update SetupInProgress.txt
+//				- Manage Wafer list to be able to select only the  wafer started
+//				- Remove the Check on Wafer Id after PAUSE at the prober never answer after the 'n' cmd to read the wafer ID
+//				- adjust edit box size to display PRODCODE
+//				- remove PMI option
+//				- change command to read the wafer slot if OCR is disable
+// 4.80a		September 15, 2015
+//				- Mask Prodcode to only use the ROM info to check if a Key is store in the database
+//				  data to select the key are : Product/Rev + Rom code
+//
+// 4.83			March 2019 (LBs)
+//				- CurrentMap.txt now written on local E:\ drive and copied with filecopy to network
+//				- Logo corporate modified to SSQ
+// 4.84			March 2020 (LBs)
+//				- Accept OCR separator = "."
+// 4.85			July 2020 (LBs)
+//				- Added compatibility for TEL to test on single die
+//				- In wafer parameter (TEL prober) "LU" checked only when x or y > 1 (see TEL manual)
+//				- Separated error message in case of 'F' not received
+// 4.86			August 2021 (LBs)
+//				- Added button Abort Only for EG prober: When prober is in pause to be able to stop cleanly
+//				- Removed "ACME" dialog box
+// 4.87			November 2021 (LBs)
+//				- Impossible to start with setup for EG6 on prober EG7: Added retry of setup check in "OnButtonStartProbe" function
+//
+// 4.88			September 2022 (LBs)
+//				- Impossible to load recipe list from setup EGv7 on prober EGv7: Added retry with '6' if we don't find anything with EGVersion = '7'
+// 4.89			February 2023 (LBs)
+//				- On TEL: accept now probe card orientations horizontal & vertical with respective origin = LN & NU i/o LU only
+//
+// 5.00			July 2023 (LBs)
+//				- Merge 4.89 with OPUS management (4.80a OPUS 2018 02 22)
+//				- Added Northstar J800 tester capability
+//				- Workaround in PSM to make is compatible with start_probe 2.5: J800 declared as MAV_HD in PSM. J800/HD differenciated with name of machine in TSP
+//				- Removed ActiveX for GPIB, replaced by same method as FTTSP with Gpib-32.obj /!\ Not compatible with EG anymore /!\
+// 5.01			15th December 2023 (LBs)
+//				- For OPUS: Modified conversion of received coordinates to accept all config with or without sign
+
+// =======> add prober setup management to select manually the setup to load !!!!!!!!!!!!!!!!
+
+
+
+//Still to do on Precio 
+//
+//		- Manage Dut mask from prober to send expected format to the tester for // >32 
+//		- treat pause on Tester + restart on Prober 
+//		- treat pause on Prober + restart on Tester 
+//		- Add a PAUSE button on the TSP window  
+//		- manage the wafer selection in the cassette to match with TSP wafer list
+//		- need to disable rework option for PRECIO
+//		- change the location to identify the  prober name  + EGVersion. Normally these 
+//		  informations are stored in the prober ConfigID, but it cannot be manage like this on PRECIO !!!
+//		  ==> Need to find another way ...  ==> seems to be OK if we use the prober definition from Teststation table
+//												Still to check that ProberId file on the network contains the same prober name !!!!
+//
+//		- need to manage : TIMEOUT, ALARM, ARRET, REWORK, ...
+//
+//
+//
+//
+//
+//
+//
+
+
+				
+// to do later
+//			- binning table creation (based on the information sent by the tester)
+//			- Add PMI management per Wafer
+//			- add wait time 
+//			- restart after pause : use the prober i/o the PC
+//			- add PMI status
+//			- use the new PrbConfig limits for the 3 extra bin
+//			- display a warning on the probe window if the results are not stored in Oracle (Orafail file)
+
+
+//to qualify the TSP, test : SINGLE, 32, 64, 128
+//check if terminator 	strcat(SendTst,'\0');   (i/o "\0") at the end of the Dutmask is correct
+
+

@@ -1,0 +1,96 @@
+// tsp.odl : type library source for tsp.exe
+
+// This file will be processed by the Make Type Library (mktyplib) tool to
+// produce the type library (tsp.tlb).
+
+[ uuid(C1DAC541-FE34-11D3-ADA6-0050DA414D46), version(1.0) ]
+library Tsp
+{
+	importlib("stdole32.tlb");
+	
+
+	//  Primary dispatch interface for CProbe
+	
+	[ uuid(C1DAC55B-FE34-11D3-ADA6-0050DA414D46) ]
+	dispinterface IProbe
+	{
+		properties:
+			// NOTE - ClassWizard will maintain property information here.
+			//    Use extreme caution when editing this section.
+			//{{AFX_ODL_PROP(CProbe)
+			//}}AFX_ODL_PROP
+			
+		methods:
+			// NOTE - ClassWizard will maintain method information here.
+			//    Use extreme caution when editing this section.
+			//{{AFX_ODL_METHOD(CProbe)
+			//}}AFX_ODL_METHOD
+
+	};
+
+	//  Class information for CProbe
+
+	[ uuid(C1DAC55C-FE34-11D3-ADA6-0050DA414D46) ]
+	coclass PROBE
+	{
+		[default] dispinterface IProbe;
+	};
+
+
+	//  Primary dispatch interface for CHardwareInfo
+	
+	[ uuid(C1DAC55D-FE34-11D3-ADA6-0050DA414D46) ]
+	dispinterface IHardwareInfo
+	{
+		properties:
+			// NOTE - ClassWizard will maintain property information here.
+			//    Use extreme caution when editing this section.
+			//{{AFX_ODL_PROP(CHardwareInfo)
+			//}}AFX_ODL_PROP
+			
+		methods:
+			// NOTE - ClassWizard will maintain method information here.
+			//    Use extreme caution when editing this section.
+			//{{AFX_ODL_METHOD(CHardwareInfo)
+			//}}AFX_ODL_METHOD
+
+	};
+
+	//  Class information for CHardwareInfo
+
+	[ uuid(C1DAC55E-FE34-11D3-ADA6-0050DA414D46) ]
+	coclass HARDWAREINFO
+	{
+		[default] dispinterface IHardwareInfo;
+	};
+
+
+	//  Primary dispatch interface for CProductInfo
+	
+	[ uuid(C1DAC55F-FE34-11D3-ADA6-0050DA414D46) ]
+	dispinterface IProductInfo
+	{
+		properties:
+			// NOTE - ClassWizard will maintain property information here.
+			//    Use extreme caution when editing this section.
+			//{{AFX_ODL_PROP(CProductInfo)
+			//}}AFX_ODL_PROP
+			
+		methods:
+			// NOTE - ClassWizard will maintain method information here.
+			//    Use extreme caution when editing this section.
+			//{{AFX_ODL_METHOD(CProductInfo)
+			//}}AFX_ODL_METHOD
+
+	};
+
+	//  Class information for CProductInfo
+
+	[ uuid(C1DAC560-FE34-11D3-ADA6-0050DA414D46) ]
+	coclass PRODUCTINFO
+	{
+		[default] dispinterface IProductInfo;
+	};
+
+	//{{AFX_APPEND_ODL}}
+};

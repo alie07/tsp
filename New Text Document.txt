@@ -1,0 +1,5 @@
+advanced EOS end read activated
+Notify I/O completed
+
+C-4S1	unload wafer
+C-4S9
